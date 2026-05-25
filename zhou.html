@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Defuse Mini-Game</title>
+    <style>
+        body { margin: 0; background: #0f1923; color: #ece8e1; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
+        #game-container { width: 90%; max-width: 400px; text-align: center; }
+        .btn { background: #ff4655; border: none; padding: 20px; color: white; font-weight: bold; border-radius: 5px; width: 100%; margin-top: 20px; touch-action: manipulation; }
+        #timer { font-size: 2rem; color: #ff4655; }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <h1>SPIKE DEFUSING</h1>
+        <div id="timer">5.00</div>
+        <button class="btn" onclick="defuse()">HOLD TO DEFUSE</button>
+    </div>
+
+    <script>
+        let time = 5.00;
+        const timerDisplay = document.getElementById('timer');
+        
+        function defuse() {
+            // 这里可以加入触觉反馈 API (navigator.vibrate)
+            if (navigator.vibrate) navigator.vibrate(50);
+            alert("成功拆除！");
+        }
+    </script>
+</body>
+</html>
