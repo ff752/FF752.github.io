@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VALORANT - Mobile Range</title>
+    <style>
+        /* 瓦洛兰特经典配色与极简风格 */
+        :root {
+            --bg-color: #0f1923;
+            --main-red: #ff4655;
+            --text-light: #ece8e1;
+            --accent-blue: #0df2c8;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 顶部数据栏 */
+        #hud {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 2px solid rgba(236, 232, 225, 0.1);
+            font-weight: bold;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+
+        .hud-item span {
+            color: var(--main-red);
+        }
+
+        /* 射击区域（战场） */
+        #gallery {
+            flex: 1;
+            position: relative;
+            background: radial-gradient(circle, rgba(255,70,85,0.05) 0%, rgba(15,25,35,0) 70%);
+            width: 100%;
+            touch-action: none;
+        }
+
+        /* 瓦洛兰特风格靶子 */
+        .target {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: radial-gradient(circle, #ffffff 20%, var(--main-red) 60%, transparent 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--main-red);
+            transform: translate(-50%, -50%);
+            animation: spawn 0.2s ease-out;
+            cursor: pointer;
+        }
+
+        @keyframes spawn {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        /* 爆头文字特效 */
+        .kill-feed {
+            position: absolute;
+            color: var(--accent-blue);
+            font-weight: 900;
+            font-style: italic;
+            font-size: 1.2rem;
+            pointer-events: none;
+            transform: translate(-50%, -100%);
+            animation: floatUp 0.4s ease-out forwards;
+            text-shadow: 0 0 8px rgba(13, 242, 200, 0.6);
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translate(-50%, -50%) translateY(0); }
+            100% { opacity: 0; transform: translate(-50%, -50%) translateY(-40px); }
+        }
+
+        /* 覆盖层：开始和结束面板 */
+        .overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 25, 35, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--text-light);
+            letter-spacing: 3px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        h1 span { color: var(--main-red); }
+
+        .subtitle {
+            color: #888;
+            margin-bottom: 40px;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        /* 战绩面板 */
+        .stats-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid var(--main-red);
+            padding: 20px;
+            width: 100%;
+            max-width: 300px;
+            margin-bottom: 40px;
+            text-align: left;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 1.1rem;
+        }
+
+        /* 瓦洛兰特几何切角按钮 */
+        .val-btn {
+            background: var(--main-red);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+            clip-path: polygon(0 0, 90% 0, 100% 30%, 100% 100%, 10% 100%, 0 70%);
+            width: 80%;
+            max-width: 250px;
+        }
+
+        .val-btn:active {
+            transform: scale(0.95);
+            background-color: #cc3744;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="hud">
+        <div class="hud-item">击杀: <span id="score-display">0</span></div>
+        <div class="hud-item">时间: <span id="timer-display">30s</span></div>
+        <div class="hud-item">命中率: <span id="acc-display">100%</span></div>
+    </div>
+
+    <div id="gallery"></div>
+
+    <div id="start-screen" class="overlay">
+        <h1>THE <span>RANGE</span></h1>
+        <div class="subtitle">VALORANT MOBILE AIM TRAINING</div>
+        <button class="val-btn" onclick="startGame()">START TEST</button>
+    </div>
+
+    <div id="end-screen" class="overlay hidden">
+        <h1>训练<span>结束</span></h1>
+        <div class="subtitle">PERFORMANCE REPORT</div>
+        
+        <div class="stats-panel">
+            <div class="stats-row"><span>最终击杀数:</span><span id="final-score" style="color:var(--main-red);">0</span></div>
+            <div class="stats-row"><span>整体命中率:</span><span id="final-acc" style="color:var(--accent-blue);">0%</span></div>
+            <div class="stats-row"><span>评估段位:</span><span id="rank-display" style="font-weight:900;">塑料</span></div>
+        </div>
+
+        <button class="val-btn" onclick="startGame()">RETRY</button>
+    </div>
+
+    <script>
+        const gallery = document.getElementById('gallery');
+        const scoreDisplay = document.getElementById('score-display');
+        const timerDisplay = document.getElementById('timer-display');
+        const accDisplay = document.getElementById('acc-display');
+        
+        const startScreen = document.getElementById('start-screen');
+        const endScreen = document.getElementById('end-screen');
+        const finalScore = document.getElementById('final-score');
+        const finalAcc = document.getElementById('final-acc');
+        const rankDisplay = document.getElementById('rank-display');
+
+        let score = 0;
+        let totalShots = 0;
+        let hits = 0;
+        let timeLeft = 30;
+        let gameInterval = null;
+        let countdownInterval = null;
+        let audioCtx = null;
+
+        // 初始化音频上下文（防止手机浏览器拦截原生音效）
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // JS纯代码合成瓦洛兰特爆头“叮”的脆爽音效
+        function playHeadshotSound() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc.type = 'sine';
+            // 高频瞬间下行，模拟金属撞击与清脆感
+            osc.frequency.setValueAtTime(1500, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.12);
+            
+            gainNode.gain.setValueAtTime(0.4, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.12);
+        }
+
+        // 手机震动反馈
+        function triggerVibrate(ms) {
+            if (navigator.vibrate) {
+                navigator.vibrate(ms);
+            }
+        }
+
+        // 开始游戏
+        function startGame() {
+            initAudio();
+            
+            // 重置数据
+            score = 0;
+            totalShots = 0;
+            hits = 0;
+            timeLeft = 30;
+            
+            scoreDisplay.innerText = score;
+            timerDisplay.innerText = timeLeft + 's';
+            accDisplay.innerText = '100%';
+            
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            gallery.innerHTML = '';
+            
+            // 绑定全屏点击事件来计算空枪（空弹）命中率
+            gallery.addEventListener('pointerdown', handleMiss);
+
+            // 生成第一个靶子
+            spawnTarget();
+
+            // 核心游戏主循环倒计时
+            gameInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.innerText = timeLeft + 's';
+                
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        // 随机在屏幕内生成靶子（预留边距，防滑出手机屏幕外）
+        function spawnTarget() {
+            // 清理老靶子
+            const oldTarget = document.querySelector('.target');
+            if (oldTarget) oldTarget.remove();
+
+            if (timeLeft <= 0) return;
+
+            const target = document.createElement('div');
+            target.className = 'target';
+
+            // 计算相对位置
+            const padding = 40;
+            const maxX = gallery.clientWidth - padding * 2;
+            const maxY = gallery.clientHeight - padding * 2;
+            
+            const randomX = Math.random() * maxX + padding;
+            const randomY = Math.random() * maxY + padding;
+
+            target.style.left = randomX + 'px';
+            target.style.top = randomY + 'px';
+
+            // 绑定命中事件（支持手机快速触控）
+            target.addEventListener('pointerdown', (e) => {
+                e.stopPropagation(); // 阻止冒泡到gallery，防止被算作空枪
+                hitTarget(randomX, randomY);
+            });
+
+            gallery.appendChild(target);
+        }
+
+        // 击中处理
+        function hitTarget(x, y) {
+            score++;
+            hits++;
+            totalShots++;
+            
+            scoreDisplay.innerText = score;
+            updateAccuracy();
+            
+            // 触发音效与触觉震动
+            playHeadshotSound();
+            triggerVibrate(35);
+
+            // 爆头反馈文本效果
+            createKillFeed(x, y);
+
+            // 刷新靶子
+            spawnTarget();
+        }
+
+        // 没击中靶子，判定空枪
+        function handleMiss() {
+            totalShots++;
+            updateAccuracy();
+            triggerVibrate([15]); // 短暂轻微震动提示错失
+        }
+
+        // 更新命中率UI
+        function updateAccuracy() {
+            if (totalShots === 0) return;
+            const acc = Math.round((hits / totalShots) * 100);
+            accDisplay.innerText = acc + '%';
+        }
+
+        // 创建爆头浮动视觉特效
+        function createKillFeed(x, y) {
+            const feed = document.createElement('div');
+            feed.className = 'kill-feed';
+            feed.innerText = 'HEADSHOT';
+            feed.style.left = x + 'px';
+            feed.style.top = y + 'px';
+            gallery.appendChild(feed);
+            
+            setTimeout(() => feed.remove(), 400);
+        }
+
+        // 结束游戏与段位评估
+        function endGame() {
+            clearInterval(gameInterval);
+            gallery.removeEventListener('pointerdown', handleMiss);
+            
+            // 移除残留靶子
+            const oldTarget = document.querySelector('.target');
+            if (oldTarget) oldTarget.remove();
+
+            // 计算最终命中率
+            const finalAccValue = totalShots > 0 ? Math.round((hits / totalShots) * 100) : 0;
+
+            // 段位评定逻辑
+            let rank = '塑料 (Iron)';
+            if (score >= 35 && finalAccValue > 85) {
+                rank = '赋能神话 (Radiant 👑)';
+            } else if (score >= 25) {
+                rank = '钻石 (Diamond)';
+            } else if (score >= 15) {
+                rank = '黄金 (Gold)';
+            } else if (score >= 8) {
+                rank = '白银 (Silver)';
+            }
+
+            // 更新结算数据
+            finalScore.innerText = score;
+            finalAcc.innerText = finalAccValue + '%';
+            rankDisplay.innerText = rank;
+
+            endScreen.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
